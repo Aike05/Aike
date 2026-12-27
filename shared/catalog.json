@@ -1,0 +1,632 @@
+{
+  "timeSlots": [
+    {
+      "id": "wakeup",
+      "label": "起床 · 早餐",
+      "shortLabel": "起床",
+      "time": "06:30–08:00",
+      "period": "早上",
+      "hint": "起床、洗漱、早餐，把身体叫醒"
+    },
+    {
+      "id": "morning",
+      "label": "上午",
+      "shortLabel": "上午",
+      "time": "08:00–12:00",
+      "period": "上午",
+      "hint": "精力最充沛的深度时段"
+    },
+    {
+      "id": "noon",
+      "label": "中午 · 午休",
+      "shortLabel": "中午",
+      "time": "12:00–14:00",
+      "period": "中午",
+      "hint": "午餐、午休与轻量任务"
+    },
+    {
+      "id": "afternoon",
+      "label": "下午",
+      "shortLabel": "下午",
+      "time": "14:00–18:00",
+      "period": "下午",
+      "hint": "适合持续推进与创造"
+    },
+    {
+      "id": "evening",
+      "label": "晚上",
+      "shortLabel": "晚上",
+      "time": "18:00–21:00",
+      "period": "晚上",
+      "hint": "晚餐后的黄金时间"
+    },
+    {
+      "id": "night",
+      "label": "睡前",
+      "shortLabel": "睡前",
+      "time": "21:00–23:00",
+      "period": "晚上",
+      "hint": "放松、复盘与睡前仪式"
+    }
+  ],
+  "attributes": [
+    {
+      "id": "body",
+      "label": "体魄",
+      "en": "VITALITY",
+      "color": "#E8663C"
+    },
+    {
+      "id": "mind",
+      "label": "智识",
+      "en": "WISDOM",
+      "color": "#4667E8"
+    },
+    {
+      "id": "focus",
+      "label": "专注",
+      "en": "FOCUS",
+      "color": "#227A5B"
+    },
+    {
+      "id": "craft",
+      "label": "创造",
+      "en": "CRAFT",
+      "color": "#7A58D4"
+    },
+    {
+      "id": "spirit",
+      "label": "心境",
+      "en": "SERENITY",
+      "color": "#B57A24"
+    }
+  ],
+  "domains": [
+    {
+      "id": "fitness",
+      "label": "健身",
+      "en": "FITNESS",
+      "tagline": "力量 · 耐力 · 精力",
+      "attributeId": "body",
+      "archetypeId": "vanguard",
+      "accent": "coral",
+      "icon": "dumbbell",
+      "defaultTimeSlot": "evening"
+    },
+    {
+      "id": "study",
+      "label": "学习",
+      "en": "STUDY",
+      "tagline": "专注 · 理解 · 积累",
+      "attributeId": "mind",
+      "archetypeId": "scholar",
+      "accent": "cobalt",
+      "icon": "book-open",
+      "defaultTimeSlot": "morning"
+    },
+    {
+      "id": "discipline",
+      "label": "自律",
+      "en": "DISCIPLINE",
+      "tagline": "节制 · 行动 · 秩序",
+      "attributeId": "focus",
+      "archetypeId": "monk",
+      "accent": "moss",
+      "icon": "compass",
+      "defaultTimeSlot": "morning"
+    },
+    {
+      "id": "creative",
+      "label": "创造",
+      "en": "CREATIVE",
+      "tagline": "表达 · 打磨 · 作品",
+      "attributeId": "craft",
+      "archetypeId": "maker",
+      "accent": "iris",
+      "icon": "palette",
+      "defaultTimeSlot": "afternoon"
+    },
+    {
+      "id": "lifestyle",
+      "label": "生活",
+      "en": "LIFESTYLE",
+      "tagline": "仪式 · 松弛 · 感知",
+      "attributeId": "spirit",
+      "archetypeId": "wanderer",
+      "accent": "amber",
+      "icon": "leaf",
+      "defaultTimeSlot": "night"
+    }
+  ],
+  "archetypes": [
+    {
+      "id": "vanguard",
+      "name": "破晓行者",
+      "en": "VANGUARD",
+      "domainId": "fitness",
+      "glyph": "sunrise",
+      "color": "#E8663C",
+      "tagline": "以身体的秩序，迎接每一个清晨",
+      "description": "你相信状态先于行动。用规律的运动与作息，为想要的生活蓄满能量。",
+      "quote": "先照顾好身体，再去征服世界。"
+    },
+    {
+      "id": "scholar",
+      "name": "星图学者",
+      "en": "STARGAZER",
+      "domainId": "study",
+      "glyph": "telescope",
+      "color": "#4667E8",
+      "tagline": "把好奇心，炼成真才实学",
+      "description": "你享受把复杂变清晰的过程，用每天一点点的学习，拓宽世界的边界。",
+      "quote": "慢慢来，比较快。"
+    },
+    {
+      "id": "monk",
+      "name": "静水流深",
+      "en": "STILL WATER",
+      "domainId": "discipline",
+      "glyph": "waves",
+      "color": "#227A5B",
+      "tagline": "在喧闹里，守住自己的节奏",
+      "description": "你不需要更用力，只需要更专注。把注意力收回来，做真正重要的事。",
+      "quote": "心定，则万物有序。"
+    },
+    {
+      "id": "maker",
+      "name": "灵感造物者",
+      "en": "MAKER",
+      "domainId": "creative",
+      "glyph": "sparkles",
+      "color": "#7A58D4",
+      "tagline": "让每一个念头，都有作品落地",
+      "description": "你相信创造是一种日常。每天留一点时间给热爱，让灵感长成看得见的作品。",
+      "quote": "先完成，再完美。"
+    },
+    {
+      "id": "wanderer",
+      "name": "生活艺术家",
+      "en": "WANDERER",
+      "domainId": "lifestyle",
+      "glyph": "leaf",
+      "color": "#B57A24",
+      "tagline": "认真生活，就是了不起的作品",
+      "description": "你懂得在细节里发现美。用一点仪式感，把寻常日子过成值得回味的章节。",
+      "quote": "生活不在别处，就在此刻。"
+    }
+  ],
+  "templates": [
+    {
+      "id": "morning-awake",
+      "name": "晨间觉醒",
+      "domainId": "fitness",
+      "blurb": "20 分钟，把身体温柔叫醒",
+      "why": "用一次主动的舒展，开启不慌不忙的一天。",
+      "weeks": 4,
+      "daysOfWeek": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "tasks": [
+        {
+          "title": "晨间舒展",
+          "minutes": 10
+        },
+        {
+          "title": "活力激活训练",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "wakeup"
+    },
+    {
+      "id": "home-strength",
+      "name": "居家力量初阶",
+      "domainId": "fitness",
+      "blurb": "每周 3 次，打好力量基础",
+      "why": "不必去健身房，也能稳稳变强。",
+      "weeks": 4,
+      "daysOfWeek": [
+        1,
+        3,
+        5
+      ],
+      "tasks": [
+        {
+          "title": "深蹲 3 组",
+          "minutes": 15
+        },
+        {
+          "title": "俯卧撑 3 组",
+          "minutes": 10
+        },
+        {
+          "title": "核心支撑 3 组",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "evening"
+    },
+    {
+      "id": "evening-walk",
+      "name": "晚风散步",
+      "domainId": "fitness",
+      "blurb": "用 40 分钟，把一天走慢",
+      "why": "让脚步带走杂念，也给身体一点轻盈。",
+      "weeks": 4,
+      "daysOfWeek": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "晚间快走",
+          "minutes": 30
+        },
+        {
+          "title": "拉伸放松",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "evening"
+    },
+    {
+      "id": "deep-focus",
+      "name": "深度专注 45 分钟",
+      "domainId": "study",
+      "blurb": "把黄金时段留给最重要的事",
+      "why": "一次只做一件事，把注意力变成成果。",
+      "weeks": 4,
+      "daysOfWeek": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "tasks": [
+        {
+          "title": "写下今日唯一要事",
+          "minutes": 5
+        },
+        {
+          "title": "无干扰深度学习",
+          "minutes": 45
+        },
+        {
+          "title": "用三句话复盘",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "morning"
+    },
+    {
+      "id": "morning-reading",
+      "name": "晨读 20 分钟",
+      "domainId": "study",
+      "blurb": "每天 20 分钟，和更好的思想相遇",
+      "why": "读过的书，会悄悄变成你看世界的方式。",
+      "weeks": 4,
+      "daysOfWeek": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "晨读",
+          "minutes": 20
+        },
+        {
+          "title": "摘录一句触动你的话",
+          "minutes": 5
+        }
+      ],
+      "timeSlot": "wakeup"
+    },
+    {
+      "id": "words-and-ears",
+      "name": "外语日常",
+      "domainId": "study",
+      "blurb": "30 分钟，积累词汇与语感",
+      "why": "语言不是背出来的，是每天用出来的。",
+      "weeks": 4,
+      "daysOfWeek": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "新词记忆",
+          "minutes": 15
+        },
+        {
+          "title": "听力精听",
+          "minutes": 15
+        }
+      ],
+      "timeSlot": "morning"
+    },
+    {
+      "id": "digital-sunset",
+      "name": "数字日落",
+      "domainId": "discipline",
+      "blurb": "睡前 1 小时，把夜晚还给自己",
+      "why": "放下手机，才能重新感知真实的生活。",
+      "weeks": 3,
+      "daysOfWeek": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "睡前 60 分钟无屏",
+          "minutes": 60
+        },
+        {
+          "title": "手机放到伸手够不到的地方",
+          "minutes": 5
+        },
+        {
+          "title": "写下明日三件要事",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "night"
+    },
+    {
+      "id": "five-minute-start",
+      "name": "五分钟起步",
+      "domainId": "discipline",
+      "blurb": "先开始 5 分钟，再谈坚持",
+      "why": "行动不必等状态，开始本身就会带来状态。",
+      "weeks": 4,
+      "daysOfWeek": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "tasks": [
+        {
+          "title": "立刻开始最要紧的那件事",
+          "minutes": 5
+        },
+        {
+          "title": "记录完成后的感受",
+          "minutes": 5
+        }
+      ],
+      "timeSlot": "morning"
+    },
+    {
+      "id": "morning-pages",
+      "name": "晨间随写",
+      "domainId": "creative",
+      "blurb": "20 分钟自由书写，清空大脑",
+      "why": "不评判、不修改，让真实的念头流出来。",
+      "weeks": 4,
+      "daysOfWeek": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "自由书写",
+          "minutes": 15
+        },
+        {
+          "title": "圈出一个想继续发展的灵感",
+          "minutes": 5
+        }
+      ],
+      "timeSlot": "wakeup"
+    },
+    {
+      "id": "daily-craft",
+      "name": "每日一作",
+      "domainId": "creative",
+      "blurb": "每天 55 分钟，把灵感做成作品",
+      "why": "持续创作的人，终会拥有自己的风格。",
+      "weeks": 4,
+      "daysOfWeek": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "专注创作",
+          "minutes": 45
+        },
+        {
+          "title": "记录今日进展",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "afternoon"
+    },
+    {
+      "id": "slow-evening",
+      "name": "慢晚仪式",
+      "domainId": "lifestyle",
+      "blurb": "把睡前 40 分钟，过成自己的小节日",
+      "why": "用一点仪式感，温柔地结束今天。",
+      "weeks": 4,
+      "daysOfWeek": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "整理桌面与随身物品",
+          "minutes": 10
+        },
+        {
+          "title": "无屏独处",
+          "minutes": 20
+        },
+        {
+          "title": "写下今日小确幸",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "night"
+    },
+    {
+      "id": "early-sleep",
+      "name": "早睡节律",
+      "domainId": "lifestyle",
+      "blurb": "用固定睡前程序，找回好睡眠",
+      "why": "好好睡觉，是对明天最温柔的投资。",
+      "weeks": 4,
+      "daysOfWeek": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "tasks": [
+        {
+          "title": "23:00 前放下手机",
+          "minutes": 15
+        },
+        {
+          "title": "睡前呼吸放松",
+          "minutes": 10
+        }
+      ],
+      "timeSlot": "night"
+    }
+  ],
+  "achievements": [
+    {
+      "id": "first-step",
+      "name": "初光",
+      "description": "完成第一次打卡",
+      "icon": "sparkles",
+      "tier": "bronze",
+      "metric": "checkins",
+      "target": 1
+    },
+    {
+      "id": "streak-3",
+      "name": "三日之约",
+      "description": "连续打卡 3 天",
+      "icon": "flame",
+      "tier": "bronze",
+      "metric": "bestStreak",
+      "target": 3
+    },
+    {
+      "id": "streak-7",
+      "name": "一周不辍",
+      "description": "连续打卡 7 天",
+      "icon": "calendar-check",
+      "tier": "silver",
+      "metric": "bestStreak",
+      "target": 7
+    },
+    {
+      "id": "streak-21",
+      "name": "习惯成形",
+      "description": "连续打卡 21 天",
+      "icon": "trophy",
+      "tier": "gold",
+      "metric": "bestStreak",
+      "target": 21
+    },
+    {
+      "id": "xp-300",
+      "name": "微光成炬",
+      "description": "累计获得 300 XP",
+      "icon": "zap",
+      "tier": "silver",
+      "metric": "xp",
+      "target": 300
+    },
+    {
+      "id": "xp-1000",
+      "name": "星河在握",
+      "description": "累计获得 1000 XP",
+      "icon": "star",
+      "tier": "gold",
+      "metric": "xp",
+      "target": 1000
+    },
+    {
+      "id": "planner",
+      "name": "秩序设计师",
+      "description": "创建第一个成长计划",
+      "icon": "layout-grid",
+      "tier": "bronze",
+      "metric": "plansCreated",
+      "target": 1
+    },
+    {
+      "id": "perfect-day",
+      "name": "今日圆满",
+      "description": "完成一天的全部待办",
+      "icon": "circle-check",
+      "tier": "silver",
+      "metric": "perfectDays",
+      "target": 1
+    },
+    {
+      "id": "tri-plan",
+      "name": "三线并进",
+      "description": "同时推进 3 个计划",
+      "icon": "layers",
+      "tier": "silver",
+      "metric": "activePlans",
+      "target": 3
+    },
+    {
+      "id": "all-round",
+      "name": "五维生长",
+      "description": "让五种属性都获得成长",
+      "icon": "flower-2",
+      "tier": "gold",
+      "metric": "attributes",
+      "target": 5
+    }
+  ]
+}

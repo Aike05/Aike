@@ -1,0 +1,13 @@
+# Aike production edge — automatic HTTPS via Let's Encrypt / ZeroSSL.
+# Set AIKE_SITE_ADDRESS to your domain (for example aike.example.com), or to
+# <public-ip-with-dashes>.sslip.io when no custom domain is available yet.
+# The container ports 80/443 must be reachable from the internet.
+{$AIKE_SITE_ADDRESS:localhost} {
+	encode zstd gzip
+	reverse_proxy {$AIKE_UPSTREAM:app:8787}
+	header -Server
+	log {
+		output stdout
+		format console
+	}
+}

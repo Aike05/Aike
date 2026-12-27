@@ -1,0 +1,44 @@
+name: Build Aike container image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose and Caddyfile
+        run: |
+          docker compose config --quiet
+          docker run --rm -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11-alpine caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/aike05/aike:latest
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke-test image through Compose + Caddy
+        env:
+          AIKE_SITE_ADDRESS: http://localhost
+          AIKE_IMAGE: ghcr.io/aike05/aike:latest
+        run: |
+          docker compose up -d --no-build --wait
+          curl -fsS http://localhost/api/health
+          curl -fsS http://localhost/ | grep -q 'Aike'
+          curl -fsSI http://localhost/ | grep -qi 'content-security-policy'
+          docker compose down -v

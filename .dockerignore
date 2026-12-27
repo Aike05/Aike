@@ -1,0 +1,15 @@
+node_modules
+dist
+data
+qa-artifacts
+brand-source
+docs
+tests
+.env
+.env.*
+!.env.example
+*.log
+.git
+.github
+scripts/dev.mjs
+scripts/generate_brand_assets.py
