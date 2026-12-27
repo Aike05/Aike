@@ -65,7 +65,7 @@ export function restoreStore(dataFile, snapshotFile, { backupsDir, keep = 30, no
 }
 
 /** Schedule lightweight daily snapshots inside the app process (no external cron needed). */
-export function startBackupSchedule(dataFile, { intervalHours, keep, logger = console } = {}) {
+export function startBackupSchedule(dataFile, { intervalHours, keep, logger = console, onSnapshot } = {}) {
   const parsedHours = Number(intervalHours ?? process.env.BACKUP_INTERVAL_HOURS ?? 24);
   const parsedKeep = Number(keep ?? process.env.BACKUP_KEEP ?? 14);
   if (!Number.isFinite(parsedHours) || parsedHours <= 0) return () => {};
@@ -73,7 +73,14 @@ export function startBackupSchedule(dataFile, { intervalHours, keep, logger = co
   const run = (reason) => {
     try {
       const result = backupStore(dataFile, { keep: parsedKeep });
-      if (result) logger.log(`[Aike] 自动备份（${reason}）：${result.file}`);
+      if (result) {
+        logger.log(`[Aike] 自动备份（${reason}）：${result.file}`);
+        if (typeof onSnapshot === "function") {
+          Promise.resolve()
+            .then(() => onSnapshot(fs.readFileSync(result.file, "utf8")))
+            .catch((error) => logger.error("[Aike] 远程备份上传失败：", error?.message ?? error));
+        }
+      }
     } catch (error) {
       logger.error("[Aike] 自动备份失败：", error?.message ?? error);
     }

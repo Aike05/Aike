@@ -31,6 +31,7 @@ import {
 import { Store } from "./store.mjs";
 import { buildDemoData, makeDemoEmail } from "./demo.mjs";
 import { startBackupSchedule } from "./backup.mjs";
+import { createS3Writer, hydrateStoreFromS3, isS3StoreConfigured } from "./s3-sync.mjs";
 
 const SELF_FILE = fileURLToPath(import.meta.url);
 const ROOT_DIR = path.resolve(path.dirname(SELF_FILE), "..");
@@ -67,10 +68,13 @@ export function createApp(options = {}) {
   const distDir = path.resolve(options.distDir || DEFAULT_DIST_DIR);
   const catalog = loadCatalog();
   const store = new Store(dataFile);
+  const remoteStore = createS3Writer();
+  if (remoteStore) store.onAfterWrite = (text) => { void remoteStore.schedule(text); };
   store.purgeExpired(Date.now());
   const loginLimiter = createLoginLimiter();
 
   const app = express();
+  app.locals.remoteStore = remoteStore;
   app.disable("x-powered-by");
   // Behind Caddy / another single reverse proxy, trust its X-Forwarded-* headers so
   // req.ip (login limiter) and req.secure (Secure cookie) reflect the real visitor.
@@ -486,8 +490,11 @@ if (isMain) {
   const parsedPort = Number.parseInt(process.env.PORT ?? "8787", 10);
   const port = Number.isFinite(parsedPort) ? parsedPort : 8787;
   const dataFile = path.resolve(process.env.DATA_FILE || DEFAULT_DATA_FILE);
-  const stopBackups = startBackupSchedule(dataFile);
+  if (isS3StoreConfigured()) await hydrateStoreFromS3(dataFile);
   const app = createApp();
+  const stopBackups = startBackupSchedule(dataFile, {
+    onSnapshot: app.locals.remoteStore ? (text) => app.locals.remoteStore.snapshot(text, { keep: Number(process.env.BACKUP_KEEP || 14) }) : undefined,
+  });
   const server = app.listen(port, "0.0.0.0", () => {
     const address = server.address();
     const actualPort = address && typeof address === "object" ? address.port : port;
@@ -504,7 +511,10 @@ if (isMain) {
     shuttingDown = true;
     console.log(`[Aike] 收到 ${signal}，正在安全停止…`);
     stopBackups();
-    server.close(() => process.exit(0));
+    server.close(async () => {
+      try { await app.locals.remoteStore?.flush(); } catch {}
+      process.exit(0);
+    });
     setTimeout(() => process.exit(1), 10000).unref();
   };
   process.once("SIGTERM", () => shutdown("SIGTERM"));

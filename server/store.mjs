@@ -64,10 +64,11 @@ export function writeStoreAtomic(dataFile, data) {
 }
 
 export class Store {
-  constructor(dataFile) {
+  constructor(dataFile, { onAfterWrite } = {}) {
     this.dataFile = path.resolve(dataFile);
     this.data = loadStore(this.dataFile);
     this.stamp = readStamp(this.dataFile);
+    this.onAfterWrite = typeof onAfterWrite === "function" ? onAfterWrite : null;
   }
 
   // Tests and tooling may seed historical records by editing the JSON file
@@ -87,6 +88,8 @@ export class Store {
     writeStoreAtomic(this.dataFile, draft);
     this.data = draft;
     this.stamp = readStamp(this.dataFile);
+    // Optional durability layer (for example Railway Bucket S3 sync). Local behavior stays synchronous.
+    if (this.onAfterWrite) this.onAfterWrite(`${JSON.stringify(draft, null, 2)}\n`);
     return result;
   }
 
