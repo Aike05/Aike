@@ -269,6 +269,8 @@ aike/
 | 部署与备份测试 `node --test tests/deploy.test.mjs` | **3 / 3 通过**（备份保留、脏数据保护、恢复前保全） |
 | 端到端测试 `node tests/e2e.mjs` | **29 组通过，57 张截图，0 浏览器报错** |
 | 公网部署配置 | Dockerfile、Compose + Caddy 自动 HTTPS、持久卷、健康检查、自动备份/恢复、GitHub Actions 镜像构建流程已就绪（见 [DEPLOY.md](docs/DEPLOY.md)） |
+| 云端容器构建与冒烟 | GitHub Actions [#52116859670](https://github.com/Aike05/Aike/actions/runs/52116859670) 成功：校验 Compose/Caddyfile → 构建并推送 `ghcr.io/aike05/aike:latest`（匿名可拉取）→ 用 Compose + Caddy 启动 → `/api/health`、首页含 Aike、CSP 响应头全部通过 |
+| 本地 HTTPS 反代冒烟 | Node HTTPS 代理（自签证书）→ Aike：Cookie `Secure; HttpOnly; SameSite=Lax`、杀进程重启后账号和计划仍在、`TRUST_PROXY=1` 下登录限流按真实转发 IP 隔离、无页面报错 |
 | 视口覆盖 | 1440×1000、834×1112、390×844、320×640、844×390，全部无横向溢出 |
 | PWA | manifest、三种图标、Service Worker 激活与 no-cache 头均验证 |
 | 已实测核心闭环 | 官网交互 → 注册 → 引导选角色/计划 → 主页 → 勾选打卡 → 专注仪式 → 刷新持久化 → 新建计划（选择时段）→ 总课表/分课表/周切换/计划块跳转 → 编辑 → 暂停/恢复 → 真实跨等级（Lv.1→Lv.2）弹层 → 删除回退 → 成长档案 → 日历/月切换 → 修改资料/切换角色 → 退出登录 → 再次登录 → 演示空间完整打卡 → 手机课表横向滑动与首列吸附 → 平板/横屏。Aike 品牌已覆盖官网、登录/注册、引导、应用侧栏、PWA 名称与图标，并验证字标透明底、A 图标与暗底反白版。 |

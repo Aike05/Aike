@@ -170,3 +170,10 @@ docker compose up -d --wait
 - `deploy/Caddyfile`：自动 HTTPS、HTTP→HTTPS、压缩、去 Server 头、访问日志。
 - `.github/workflows/docker.yml`：每次 push 到 `main` 自动构建并推送 `ghcr.io/aike05/aike:latest`；不需要在服务器上安装 Node/pnpm。
 - 本地预检：`node --test tests/api.test.mjs tests/deploy.test.mjs`、`node tests/e2e.mjs`、`docker compose config`、`docker compose up -d --build --wait`。
+
+### 已验证的交付物（2026-12-27）
+
+- **GitHub Actions 成功**：[run #52116859670](https://github.com/Aike05/Aike/actions/runs/52116859670) 完成了 Compose / Caddyfile 校验、Docker 多阶段构建与 GHCR 推送，并用 Compose + Caddy 启动了正式镜像做冒烟测试（`/api/health`、首页包含 Aike、CSP 响应头）。
+- **公开镜像**：`ghcr.io/aike05/aike:latest` 已发布，匿名 registry manifest 请求返回 200，可直接被云服务器或容器平台拉取。
+- **本地 HTTPS 反代冒烟**：Node HTTPS 测试代理 → Aike 生产进程验证了 Secure Cookie、重启进程后登录与计划仍在、`TRUST_PROXY=1` 下按真实客户端 IP 隔离登录限流；恢复与备份脚本也已通过 3 项自动化测试。
+- **尚未完成**：公网服务器/平台的项目绑定与实际公网域名验证——需要账号持有人提供云服务器 SSH 访问授权，或完成一次 PaaS 登录授权（见第 2 节）。
