@@ -91,18 +91,22 @@ docker compose ps
 | `BACKUP_KEEP` | `14` | 保留快照份数（按文件名时间排序，保留最新 N 份）。 |
 | `PORT` | `8787` | 容器内部端口，仅 Docker 网络可见。 |
 
-## 4. 其他有持久卷的容器平台 / PaaS 备选
+## 4. 其他容器平台 / PaaS 备选（含无卷 Bucket 模式）
 
-任何支持 **Dockerfile 构建 + 挂载持久卷 + 自定义健康检查** 的平台都可以运行 Aike，例如 Railway、Zeabur、Cloady 等（以你实际可用的平台为准；新平台免费额度、是否需要信用卡以平台当前政策为准）：
+任何支持 **Dockerfile / 预构建镜像 + 持续运行 + 自定义健康检查** 的平台都可以运行 Aike。数据持久化有两种模式：
 
-1. 连接 GitHub 仓库 `Aike05/Aike`，或用镜像 `ghcr.io/aike05/aike:latest` 创建服务；
-2. **必须挂载持久卷到 `/data`**（没有持久卷的免费实例在休眠/重启时会丢失本地文件——例如 Render 免费 Web Service 不能挂盘，会丢数据，不适合直接上线）；
-3. 设置环境变量：`DATA_FILE=/data/store.json`、`COOKIE_SECURE=1`、`TRUST_PROXY=1`、`BACKUP_INTERVAL_HOURS=24`、`BACKUP_KEEP=14`（镜像已带默认值，建议在平台面板显式确认）；
-4. 健康检查路径 `/api/health`，容器端口 `8787`，由平台终止 HTTPS；
-5. 平台提供的免费实例可能按空闲自动休眠，第一次访问需要几秒唤醒；数据仍在持久卷中；
-6. 不同平台对免费卷/休眠/出网流量有各自限制；长期稳定访问优先选 VPS + Compose 方案。
+**模式 A：挂载持久卷到 `/data`（VPS、Railway Hobby 等）**
+1. 使用 GitHub 仓库 `Aike05/Aike` 或镜像 `ghcr.io/aike05/aike:latest` 创建服务；
+2. 挂载持久卷到 `/data`；
+3. 设置 `DATA_FILE=/data/store.json`、`COOKIE_SECURE=1`、`TRUST_PROXY=1`、`BACKUP_INTERVAL_HOURS=24`、`BACKUP_KEEP=14`；
+4. 健康检查 `/api/health`，容器端口 `8787`，由平台终止 HTTPS。
 
-> Cloudflare Workers/Pages 等边缘平台不能直接运行本项目的 Node 文件系统存储模型，需要改写成 D1/KV，属于另一个工程；本指南不将其视为即开即用的部署方式。
+**模式 B：无卷时使用 S3 兼容 Bucket（当前 Railway Free 实际采用）**
+- 设置 `AIKE_S3_BUCKET`、`AIKE_S3_ENDPOINT`、`AIKE_S3_REGION`、`AIKE_S3_ACCESS_KEY_ID`、`AIKE_S3_SECRET_ACCESS_KEY`、`AIKE_S3_URL_STYLE`（Railway Bucket 的 `railway bucket credentials --json` 可直接给出 accessKeyId / secretAccessKey / bucketName / endpoint / region / urlStyle）。
+- 应用启动时在监听前先从 Bucket 读取 `store.json`；之后每次本地原子事务写完成后把同一份 JSON 顺序 PUT 回 Bucket；定时快照同时上传到 `backups/store-*.json`。未配置 `AIKE_S3_*` 时完全沿用本地/卷模式，不影响测试。
+- 免费实例可能空闲休眠，首次访问需要几秒到十几秒唤醒；Bucket 中数据仍在。不同平台免费卷/存储/休眠/出网额度不同，以平台当前页面为准。
+
+> Cloudflare Workers/Pages 等边缘平台不能直接运行本项目的 Node 运行时，需另行改写为 D1/KV 等架构；本指南不将其视为即开即用方案。
 
 ## 5. 运维手册
 
@@ -176,4 +180,39 @@ docker compose up -d --wait
 - **GitHub Actions 成功**：[run #52116859670](https://github.com/Aike05/Aike/actions/runs/52116859670) 完成了 Compose / Caddyfile 校验、Docker 多阶段构建与 GHCR 推送，并用 Compose + Caddy 启动了正式镜像做冒烟测试（`/api/health`、首页包含 Aike、CSP 响应头）。
 - **公开镜像**：`ghcr.io/aike05/aike:latest` 已发布，匿名 registry manifest 请求返回 200，可直接被云服务器或容器平台拉取。
 - **本地 HTTPS 反代冒烟**：Node HTTPS 测试代理 → Aike 生产进程验证了 Secure Cookie、重启进程后登录与计划仍在、`TRUST_PROXY=1` 下按真实客户端 IP 隔离登录限流；恢复与备份脚本也已通过 3 项自动化测试。
-- **尚未完成**：公网服务器/平台的项目绑定与实际公网域名验证——需要账号持有人提供云服务器 SSH 访问授权，或完成一次 PaaS 登录授权（见第 2 节）。
+- **正式上线**：Railway Free（新加坡）服务已上线，入口 **https://aike-production.up.railway.app**；持久化为 Railway Bucket 模式，重启后数据恢复已实测（详见第 8 节）。
+
+
+## 8. Railway 正式部署记录（2026-12-27 已上线）
+
+### 在线地址与资源
+
+- **正式地址：https://aike-production.up.railway.app**
+- **平台**：Railway **Free 计划**，workspace `aike05's Projects`（项目 `selfless-connection` 内新增服务 `aike`；旧 `web` / `MySQL` / `mysql-volume` 保留原样、未删除、未修改）
+- **区域**：Singapore — `asia-southeast1-eqsg3a`
+- **镜像**：`ghcr.io/aike05/aike:latest`（GitHub Actions 从提交 `5c6b5e7` 构建，已包含 S3 Bucket 持久化）
+- **服务配置**：`targetPort=8787`、健康检查 `/api/health`（timeout 60s）、`restartPolicyType=ON_FAILURE`、`sleepApplication=true`（Free 计划强制）、1 个副本
+- **归属**：域名 `aike-production.up.railway.app` 由服务的 service domain 自动生成；Free 计划无自定义域名额度，因此不绑定自定义域名。
+
+### 为什么用 Bucket 而非卷
+
+Railway Free 限制：**1 个项目、每项目最多 3 个服务、1 个 0.5GB 卷（每项目最多 1 个）、0.5GB 内存、1 vCPU**。已有项目恰好占用唯一项目名额，且旧 `mysql-volume` 占用唯一卷名额。为避免删除用户旧项目，Aike 作为第三个服务加入，并用 Free 计划同样包含的 **1 个 Railway Bucket（10GB，S3 兼容）** 保存数据，不占卷额度。
+
+- 本次创建：`railway bucket create aike-data --region sin --json`（bucket id `476b0c94-c722-456b-8897-9683e583ef03`；S3 endpoint `https://t3.storageapi.dev`；urlStyle `virtual-host`）。
+- Bucket 凭据只保存在 Railway 服务变量和本机被 gitignore 的 `qa-artifacts/deploy/` 中，**未写入仓库**。变量名：`AIKE_S3_BUCKET`、`AIKE_S3_ENDPOINT`、`AIKE_S3_REGION`、`AIKE_S3_ACCESS_KEY_ID`、`AIKE_S3_SECRET_ACCESS_KEY`、`AIKE_S3_URL_STYLE`；另设 `NODE_ENV=production`、`PORT=8787`、`DATA_FILE=/data/store.json`、`COOKIE_SECURE=1`、`TRUST_PROXY=1`、`BACKUP_INTERVAL_HOURS=24`、`BACKUP_KEEP=14`。
+- 对象：`store.json`（当前数据）、`backups/store-*.json`（启动 60 秒后首个检查点，之后每日；保留 `BACKUP_KEEP` 份）。
+- 启动恢复：`node server/index.mjs` 在 `createApp()` 前 `hydrateStoreFromS3(dataFile)`；每次 `Store.transaction` 本地原子写后调用 `createS3Writer().schedule()` 顺序写回 S3；收到 SIGTERM 时 `server.close` 后 `flush()` 上传队列。未设置 `AIKE_S3_*` 时完全关闭。
+
+### 实际验收证据
+
+- 部署 `35d45571-183b-4dd8-9057-bca135832655` 状态 `SUCCESS`；`https://aike-production.up.railway.app/api/health` 返回 200；首页 HTTP 200 且带 `Content-Security-Policy`、`Strict-Transport-Security`、`Permissions-Policy`、`X-Content-Type-Options: nosniff` 等。
+- 公网 Chrome（1440×1000 桌面 / 390×844 手机）：Aike 官网标题与品牌图加载、演示登录、今日页、课表（6 行 × 7 天，18 个块、6 个标签）、PWA Service Worker 全部正常；0 页面报错；无横向溢出；Session Cookie 为 `Secure; HttpOnly; SameSite=Lax`。
+- **重启持久化**：首次启动日志显示「从 Railway Bucket 恢复数据（31254 字节）」；重新触发部署（deployment `c8b83164-8495-4c90-8a7c-a1eadf4b4168`，`SUCCESS`）后日志显示「从 Railway Bucket 恢复数据（93576 字节）」，旧 demo 会话请求 `/api/state` 仍返回同一账号、3 个计划、XP 1215。Bucket 同时存在 `store.json` 与启动快照 `backups/store-2026-12-27T14-42-21-915Z.json`。
+- 旧服务仍在且未产生新部署（仅历史 3 次失败部署）；Aike 服务部署成功。
+
+### 日常操作
+
+- **更新代码后重新发布**：push 到 `main` → 等 GitHub Actions 成功推送新镜像 → 在 Railway 服务页面点 **Redeploy**（或使用 Railway API `serviceInstanceDeployV2` / 已 link 的 CLI 等效命令）。由于服务源是容器镜像，push 代码不会自动更新线上；需触发一次重新部署。
+- **查看状态/日志**：已执行 `railway link` 的本机可直接 `railway logs --service aike`、`railway status --json`；或 Railway 控制台。
+- **Bucket 管理**：`railway bucket info --bucket aike-data --json`、`railway bucket credentials --bucket aike-data --json`（**含密钥，勿公开**）。
+- **免费计划注意**：空闲 5–10 分钟后服务休眠（首次访问冷启动需要数秒至十几秒）；无自定义域名、无卷备份快照；若免费额度/政策变化以 Railway 当前页面为准。长期更稳可升级 Hobby（$5/月）或按第 3 节迁到自备 VPS，数据可从 Bucket `store.json` 导出后导入 `/data/store.json`。

@@ -2,6 +2,8 @@
 
 > **把想成为的自己，过成日常。**
 
+**在线访问（正式部署）**：**[https://aike-production.up.railway.app](https://aike-production.up.railway.app)** · 托管于 Railway（新加坡区域，Free 计划）
+
 Aike 是一套面向个人成长的**角色养成式网站**：把健身、学习、自律、创造与生活目标，变成一份做得到的计划；把每天的打卡，变成角色经验、五维属性与连续天数；让「想变好」不再停留在愿望里，而是长成看得见的轨迹。还配有一张按周一到周日排列的**周课表**：总课表收纳全部计划，分课表按领域拆开。
 
 网站采用类似 Apple 官网的留白、大标题与克制色彩，以深墨黑、暖纸白与一抹青柠作为品牌语言；所有页面从 320px 手机到桌面大屏响应式适配，并支持安装为 PWA。
@@ -99,11 +101,11 @@ Aike 是一套面向个人成长的**角色养成式网站**：把健身、学�
 
 - **前端**：React 19 + TypeScript 7 + Vite 8 + React Router 7 + 原生 CSS 设计系统 + lucide-react 图标。
 - **后端**：Node.js 24 + Express 5（ESM），`scrypt` 密码哈希、HttpOnly 会话 Cookie、哈希存储的 session token、登录限流、输入校验、统一错误响应。
-- **持久化**：单文件 JSON（`data/store.json`），同步事务 + 临时文件原子替换写入；支持运行中外部修改后热重载（用于测试与演示数据种子）。**不缓存任何 API 响应**。
+- **持久化**：单文件 JSON（`data/store.json`），同步事务 + 临时文件 `fsync` + 原子替换写入；支持运行中外部修改后热重载（用于测试与演示数据种子）。**Railway 线上**再用 **S3 兼容的 Railway Bucket** 作为耐久层：启动时从 Bucket 的 `store.json` 恢复数据，之后按顺序写回每次事务，每日把快照写入 `backups/store-*.json`；容器重启/重新部署不丢数据。**不缓存任何 API 响应**。
 - **PWA**：`manifest.webmanifest` + 手写 Service Worker（应用外壳缓存、导航网络优先离线回退、带 hash 的静态资源缓存优先；API 永不缓存）+ 由特殊 A 生成的 192/512/maskable/apple-touch/favicon 图标；`aike-v1` 缓存版本在激活时清理旧缓存。
 - **品牌资产**：字标 PNG 全部为 RGBA 透明底；特殊 A 生成标准墨底图标、青柠反白图标、maskable 全幅图标与官方品牌板，可用 `python scripts/generate_brand_assets.py` 从 `brand-source/` 原稿重复生成。
 - **构建产物**：`dist/`，可由 Express 直接托管（长缓存静态资源、no-cache 入口/清单/Service Worker、SPA 路由回退）。
-- **零外部服务依赖**：无需数据库、云服务、第三方字体或支付 SDK，断网也能打开官网外壳（登录与数据读写需要网络）。
+- **零外部服务依赖（本地）**：本地运行无需数据库、云服务、第三方字体或支付 SDK，断网也能打开官网外壳（登录与数据读写需要网络）；Railway 线上模式使用其内置的 S3 兼容 Bucket，无需另开数据库或第三方对象存储账号。
 
 ```
 src/
@@ -119,6 +121,8 @@ server/
   index.mjs               createApp + 全部路由 + 静态托管
   growth.mjs              等级/属性/streak/成就/agenda/统计的唯一计算入口
   store.mjs               JSON 持久化与热载入
+  s3-sync.mjs             Railway Bucket（S3 兼容）恢复、顺序写入与远程备份
+  backup.mjs              自动快照、保留与恢复
   auth.mjs / demo.mjs / validation.mjs / dates.mjs / errors.mjs
 shared/catalog.json       领域、角色、属性、模板、成就（前后端共用）
 docs/API.md               API 契约
@@ -166,13 +170,23 @@ Aike 参考 Apple 官网的**内容优先、克制层级、精密细节**，但�
 
 从本机演示升级为可长期公网访问的生产服务，部署与运维手册见 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
 
-- **推荐架构**：云服务器（任意 Linux VPS）+ Docker Compose。Caddy 自动申请与续期 HTTPS 证书，反向代理到仅在内网可见的 Aike 容器；用户数据保存在命名持久卷 `/data`，重启或更新镜像不丢数据。
-- **一键启动**：配置 `.env` 中的 `AIKE_SITE_ADDRESS`（指向服务器 IP 的域名；暂无名可用 `<IP>.sslip.io`）后，执行 `docker compose up -d --wait`。容器带健康检查、失败自动重启、非 root 用户与日志轮转。
-- **镜像自动构建**：推送到 GitHub `main` 后，[.github/workflows/docker.yml](.github/workflows/docker.yml) 会构建并发布 `ghcr.io/aike05/aike:latest`；服务器不需要 Node/pnpm。
-- **公网加固**：HTTPS 下 Cookie 带 `Secure`，设置 HSTS、CSP、Permissions-Policy；通过 `TRUST_PROXY=1` 在 Caddy 后正确识别访客 IP；默认每日自动备份（保留 14 份），支持校验后先保全再恢复。
-- **其他平台**：有持久卷的容器 PaaS 也可直接使用本仓库 Dockerfile；**必须把持久卷挂载到 `/data`**。无持久盘的免费实例会在重启后丢数据，详见部署指南第 4 节。
+### 正式在线地址
 
-> 正式公网地址需要绑定一台云服务器（公网 IP + SSH 登录）或已授权的持久卷 PaaS 项目；服务器/平台账号不属于代码仓库，需由账号持有人提供访问授权后完成上线。
+## 🌐 [https://aike-production.up.railway.app](https://aike-production.up.railway.app)
+
+- **平台与区域**：Railway **Free** 计划，服务 `aike`，新加坡区域（`asia-southeast1-eqsg3a`）；Free 套餐限制了唯一项目名额，因此 Aike 作为新服务加入已有项目（旧 `web` / `MySQL` 服务保持原样、未删除、未改动）。
+- **HTTPS**：Railway 边缘自动提供受信 HTTPS 证书；应用设置 `COOKIE_SECURE=1`、`TRUST_PROXY=1`、HSTS、CSP、Permissions-Policy。
+- **持久化**：Free 套餐的 0.5 GB 卷名额被旧 MySQL 占用，因此 Aike 使用 **Railway Bucket** `aike-data`（新加坡，S3 兼容，Free 自带 10 GB 额度）保存 `store.json` 与每日快照 `backups/store-*.json`。应用启动先 hydrate，之后按顺序写回 S3；重新部署后的日志确认从 Bucket 恢复了数据，旧会话也仍然有效。
+- **自动重启与休眠**：Railway 守护进程 + `/api/health` 健康检查 + `restartPolicyType=ON_FAILURE`。Free 计划服务空闲 5–10 分钟后自动休眠（节省额度），下次 HTTP 请求会自动唤醒，首次响应可能有冷启动延迟；数据在 Bucket 中不丢。
+- **每日快照**：启动 60 秒后做第一个检查点，之后每 `BACKUP_INTERVAL_HOURS=24` 小时一次，写本地 + Bucket `backups/`，保留 `BACKUP_KEEP=14` 份。
+- **镜像自动构建**：推送到 GitHub `main` 后，[.github/workflows/docker.yml](.github/workflows/docker.yml) 自动构建并发布 `ghcr.io/aike05/aike:latest`；Railway 直接从该公开镜像部署。
+
+### 其他可选方案（自备 VPS / 其他平台）
+
+- **云服务器 + Docker Compose + Caddy**：配置 `.env` 中的 `AIKE_SITE_ADDRESS`（域名或 `<IP>.sslip.io`）后执行 `docker compose up -d --wait`，Caddy 自动申请 HTTPS，用户数据保存在命名卷 `/data`；容器带健康检查、失败自动重启、非 root 用户与日志轮转。该方案仍随仓库提供，并已通过 GitHub Actions 构建与 Compose+Caddy 冒烟。
+- **其他有持久卷的容器 PaaS**：也可直接使用本仓库 Dockerfile，必须把持久卷挂载到 `/data`；若使用 Railway Bucket 模式，设置部署指南第 8 节列出的 `AIKE_S3_*` 变量即可，无需卷。
+
+完整步骤、变量、备份恢复与 Railway 实际操作记录见 **[docs/DEPLOY.md](docs/DEPLOY.md)**。
 
 ---
 
@@ -268,7 +282,9 @@ aike/
 | 后端 API 测试 `node --test tests/api.test.mjs` | **16 / 16 通过** |
 | 部署与备份测试 `node --test tests/deploy.test.mjs` | **3 / 3 通过**（备份保留、脏数据保护、恢复前保全） |
 | 端到端测试 `node tests/e2e.mjs` | **29 组通过，57 张截图，0 浏览器报错** |
-| 公网部署配置 | Dockerfile、Compose + Caddy 自动 HTTPS、持久卷、健康检查、自动备份/恢复、GitHub Actions 镜像构建流程已就绪（见 [DEPLOY.md](docs/DEPLOY.md)） |
+| 正式公网部署（Railway） | **[aike-production.up.railway.app](https://aike-production.up.railway.app)** — Railway Free（新加坡），部署 `SUCCESS`，`/api/health` 200，HSTS/CSP 等安全头生效；桌面 1440 与手机 390 公网 Chrome 实测首页、演示登录、今日页、课表、PWA SW 全部通过，0 页面报错、无横向溢出 |
+| 云端数据持久化与重启 | 数据写入 Railway Bucket `aike-data`：`store.json`（约 94 KB）+ `backups/store-*.json`；重新部署后日志显示从 Bucket 恢复 93,576 字节，旧 demo 会话的 `/api/state` 仍返回同一账号与 3 个计划（XP 1215） |
+| 公网部署配置（备选 VPS） | Dockerfile、Compose + Caddy 自动 HTTPS、持久卷、健康检查、自动备份/恢复、GitHub Actions 镜像构建流程已就绪（见 [DEPLOY.md](docs/DEPLOY.md)） |
 | 云端容器构建与冒烟 | GitHub Actions [#52116859670](https://github.com/Aike05/Aike/actions/runs/52116859670) 成功：校验 Compose/Caddyfile → 构建并推送 `ghcr.io/aike05/aike:latest`（匿名可拉取）→ 用 Compose + Caddy 启动 → `/api/health`、首页含 Aike、CSP 响应头全部通过 |
 | 本地 HTTPS 反代冒烟 | Node HTTPS 代理（自签证书）→ Aike：Cookie `Secure; HttpOnly; SameSite=Lax`、杀进程重启后账号和计划仍在、`TRUST_PROXY=1` 下登录限流按真实转发 IP 隔离、无页面报错 |
 | 视口覆盖 | 1440×1000、834×1112、390×844、320×640、844×390，全部无横向溢出 |
@@ -277,4 +293,4 @@ aike/
 
 API 测试覆盖：注册登录鉴权、Cookie 会话、会话探测接口、登录限流、资料更新与日期优先级、计划校验/CRUD/上限/任务 ID 复用/旧打卡保留、计划时段默认值/显式设置/非法值校验/编辑保留/旧数据回退、打卡 toggle 所有分支与权限隔离、连续天数与断签、等级边界与跨级事件、五维属性、成就、演示账号独立性与时段安排、静态托管与回退、缓存与安全头、JSON 解析与体积限制、持久化重启与损坏数据恢复、Cookie Secure、运行中热载入。E2E 测试覆盖：真实浏览器视觉截图、Aike 品牌锁定的页面标题与深/浅底 Logo、特殊 A 图标的透明圆角、Aike 字标 PNG 的透明底（非白底）、键盘 Tab 切换角色、官网互动打卡演示、注册、引导、实时打卡与升级、计划编辑器（含时段选择）、计划详情、删除级联、总课表/分课表/空状态/周切换/键盘切换/计划块跳转、移动课表横向滑动与首列吸附、平板整周展示、成长/节奏/资料/退出/登录、演示角色、PWA（含 Aike manifest 与嵌入特殊 A 的 favicon）与上述视口。
 
-> 本 README 中的截图来自 `qa-artifacts/final/` 的端到端验收输出，已复制到 `docs/screenshots/` 供预览；实际页面以运行结果为准。
+> 本 README 中的截图来自 `qa-artifacts/final/` 的端到端验收输出，已复制到 `docs/screenshots/` 供预览；实际页面以运行结果为准。线上 Railway Free 实例在空闲 5–10 分钟后会休眠，首次访问需等待冷启动；自定义域名需要付费的 Hobby/Pro 计划，当前正式入口为 Railway 提供的 HTTPS 子域名。
