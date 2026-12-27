@@ -26,7 +26,7 @@ RUN npm install -g pnpm@11.28.5
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --prod --frozen-lockfile
 COPY --from=build /app/dist ./dist
-COPY --from=build /app/server ./server
+COPY server ./server
 COPY --from=build /app/shared ./shared
 COPY scripts/backup.mjs scripts/restore.mjs ./scripts/
 RUN mkdir -p /data && chown -R node:node /app /data
